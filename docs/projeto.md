@@ -139,11 +139,11 @@ O Prisma está fixado porque, em 30/11/2026, o npm instala por padrão a 8.0.0-r
 
 | Fase | Entrega | O que treina |
 |---|---|---|
-| 1. Fundação | Repositório, monorepo, Docker com PostgreSQL, CI e um caminho mínimo da tela ao banco, com teste | Docker, CI, NestJS, Prisma, PostgreSQL, testes |
+| 1. Fundação | Repositório, monorepo, Docker com PostgreSQL, CI e um caminho mínimo da tela ao banco, com teste | Docker, CI, NestJS, Prisma, PostgreSQL, OpenAPI, testes, Playwright (fumaça) |
 | 2. Design | Identidade, tokens, componentes e telas da v1 no Figma | UX/UI |
 | 3. Design system | Tokens e componentes base no Storybook | Storybook, Testing Library, acessibilidade |
 | 4. Login | Nome de usuário e senha, sessão, sair e proteção das rotas, só no ambiente local | autenticação, sessões, guards do NestJS |
-| 5. Lista diária e deploy | Tarefas do dia, demonstração, limites do login e da demonstração, hospedagem e deploy automático | API REST, ORM, OpenAPI, CD, Playwright |
+| 5. Lista diária e deploy | Tarefas do dia, demonstração, limites do login e da demonstração, hospedagem e deploy automático | API REST, ORM, CD, Playwright nos fluxos principais |
 | 6. Lista semanal | Semana, atrasadas e adiamentos | modelagem e SQL |
 | 7. Pomodoro | Trechos, pausar, encerrar, descanso | regras de tempo e testes |
 | 8. Estimado × gasto | Comparação e registro manual | consultas e agregações |
