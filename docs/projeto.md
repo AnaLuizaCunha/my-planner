@@ -93,6 +93,7 @@ Os códigos servem para as specs, os tickets e os testes apontarem para a regra.
 | Parte | Escolha |
 |---|---|
 | Front | React, TypeScript e Next.js, só interface ([ADR 0002](adr/0002-api-separada-em-nestjs-com-front-em-nextjs.md)) |
+| Dados no front | TanStack Query no navegador, com repasse de rotas do Next.js até a API ([ADR 0007](adr/0007-dados-buscados-no-navegador-com-tanstack-query.md)) |
 | API | NestJS sobre Node.js, REST |
 | Contrato | OpenAPI publicado pela API, com os tipos do front gerados dele |
 | Banco | PostgreSQL |
@@ -156,7 +157,6 @@ O Prisma está fixado porque, em 30/11/2026, o npm instala por padrão a 8.0.0-r
 | Decisão | Quando resolver |
 |---|---|
 | Versões exatas de cada ferramenta e se funcionam juntas, como TypeScript 7 com NestJS | briefing da fase 1 |
-| Como o Next.js busca dados da API: no servidor, no navegador com TanStack Query ou os dois | spec da fase 1 |
 | Nome final e cor de destaque | fase 2 |
 | Hospedagem e teste do cookie entre front e API | antes da spec da fase 4 |
 | Devolver uma tarefa atrasada à mesma semana conta como adiamento? | spec da fase 6 |
