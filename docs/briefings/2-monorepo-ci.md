@@ -67,7 +67,7 @@ O pnpm 12 cuida das duas versões a partir do `package.json` da raiz:
 ```
 
 - `packageManager`: se você rodar outra versão do pnpm (a sua máquina tem a 11.17), ele baixa e usa a 12.26.0 sozinho. O comportamento padrão é esse (`pmOnFail: download`).
-- `devEngines.runtime`: o pnpm baixa o Node 26.14.0, grava a versão e o checksum no lockfile, e os scripts do projeto rodam com ele, mesmo que a máquina tenha o Node 24. Desde o pnpm 12, até um `node` digitado dentro da pasta do projeto segue esse pino.
+- `devEngines.runtime`: o pnpm baixa o Node 26.14.0, grava a versão e o checksum no lockfile, e os scripts do projeto rodam com ele, mesmo que a máquina tenha o Node 24. Um `node` digitado direto no terminal só segue esse pino se os atalhos globais do pnpm estiverem instalados. Sem eles, `pnpm exec node -v` mostra a versão que os scripts usam.
 
 Não precisa de nvm nem de Corepack. O CI lê os mesmos dois campos, e os Dockerfiles de um ticket futuro vão usar a mesma versão.
 
@@ -86,7 +86,7 @@ Não precisa de nvm nem de Corepack. O CI lê os mesmos dois campos, e os Docker
 | typescript-eslint | 8.75.0 | Última estável. |
 | eslint-config-next | 16.5.1 | Sempre a mesma versão do Next. |
 | Prettier | 3.10.2 | Última estável. |
-| eslint-config-prettier | 10.2.0 | Desliga as regras do ESLint que brigariam com o Prettier. |
+| eslint-config-prettier | 10.1.9 | Desliga as regras do ESLint que brigariam com o Prettier. A 10.2.0 saiu no mesmo dia da implementação e ainda não tinha 24 horas. |
 | `@types/node` | 26.6.11 | Tipos da linha 26 do Node. |
 
 Todas entram com versão exata, sem `^`: use `pnpm add -E`. Quem atualiza é você, de propósito, e não o `pnpm install` de um dia qualquer.
@@ -190,7 +190,7 @@ Alguns pacotes rodam um script ao serem instalados (`postinstall`), e um pacote 
 ## Passo a passo
 
 1. **Branch**: já existe, `feat/2-monorepo-ci`.
-2. **Raiz**: crie o `package.json` da raiz com `"private": true`, `packageManager` e `devEngines.runtime` (ver Conceitos). Crie o `pnpm-workspace.yaml` com `packages: [apps/*]` e o catálogo. Rode `pnpm -v` dentro da pasta: deve mostrar 12.26.0. Rode `node -v` depois do primeiro `pnpm install`: deve mostrar v26.14.0.
+2. **Raiz**: crie o `package.json` da raiz com `"private": true`, `packageManager` e `devEngines.runtime` (ver Conceitos). Crie o `pnpm-workspace.yaml` com `packages: [apps/*]` e o catálogo. Rode `pnpm -v` dentro da pasta: deve mostrar 12.26.0. Rode `pnpm exec node -v` depois do primeiro `pnpm install`: deve mostrar v26.14.0.
 3. **`.gitignore`**: some `node_modules/`, `.next/`, `dist/`, `coverage/`, `*.tsbuildinfo` e `.env*`, com exceção de `!.env.example`, já pensando no ticket de ambiente.
 4. **Web**: gere com `pnpm create next-app@16.5.1 apps/web`. Respostas: TypeScript sim, ESLint sim, Tailwind não (chega com o design system), pasta `src/` sim, App Router sim, alias `@/*`. Antes, confira as flags com `--help`. Depois:
    - apague o lockfile e a pasta `.git` que o gerador possa ter criado dentro de `apps/web`
@@ -210,7 +210,7 @@ Alguns pacotes rodam um script ao serem instalados (`postinstall`), e um pacote 
 8. **ESLint e Prettier na raiz**: `pnpm add -Dw -E eslint @eslint/js typescript-eslint eslint-config-next eslint-config-prettier prettier`. O `-w` instala na raiz do workspace. Escreva o `eslint.config.mjs`, com as regras do Next restritas a `apps/web/**` e `settings.next.rootDir` apontando para `apps/web`, o `.prettierrc` e o `.prettierignore` (lockfile, `.next`, `dist`). Rode `pnpm format` uma vez para padronizar tudo.
 9. **Scripts da raiz**:
    - `dev`: `pnpm --parallel -r run dev`
-   - `lint`: `eslint .`
+   - `lint`: `eslint . --max-warnings 0`
    - `format`: `prettier --write .`
    - `format:check`: `prettier --check .`
    - `typecheck`: `pnpm -r run typecheck`
@@ -225,9 +225,21 @@ Alguns pacotes rodam um script ao serem instalados (`postinstall`), e um pacote 
 13. **`docs/projeto.md`**: tire de "Decisões em aberto" a linha das versões e do TypeScript 7, que este briefing resolve, e registre lá a versão do TypeScript em uma frase, como já está feito para o Prisma.
 14. **PR**: abra o PR apontando para o #2 e espere o CI verde.
 
+## Ajustes feitos na implementação
+
+O que mudou em relação ao plano acima, e por quê:
+
+- **`--max-warnings 0` no lint.** Várias regras do Next, como a variável sem uso, são avisos e não erros. Sem essa opção, o CI passaria com avisos.
+- **O Prettier não formata Markdown.** No primeiro `pnpm format`, ele alinhou as tabelas dos documentos com espaços e mudou centenas de linhas. Os documentos ficam como a autora escreve, e o `.prettierignore` tem `*.md`.
+- **`.gitattributes` com `eol=lf`.** No Windows, o Git pode trocar as quebras de linha por CRLF no checkout, e o `prettier --check` falharia na sua máquina e passaria no CI.
+- **Sem `AGENTS.md` nos apps.** O `nest new` e o `next dev` criam esse arquivo com instruções para agentes. As instruções do projeto ficam no `CLAUDE.md` da raiz, então o da API foi apagado e o `next.config.ts` desliga a geração (`agentRules: false` e `experimental.agentUpgrade: false`).
+- **API sem testes gerados nem `@nestjs/mau`.** O `nest new` rodou com `--type esm --skip-tests`, porque os testes da API chegam com o banco, no próximo ticket. O pacote `@nestjs/mau` e o script `deploy` serviam para a hospedagem paga do Nest e saíram.
+- **`allowBuilds`.** O `create-next-app` já propôs bloquear os scripts de instalação do `sharp` e do `unrs-resolver`, e a proposta foi mantida, com o motivo de cada um no YAML.
+- **Aviso de peer do ESLint 10.** O `eslint-plugin-react`, o `eslint-plugin-import` e o `eslint-plugin-jsx-a11y`, que vêm com o `eslint-config-next`, ainda declaram suporte só até o ESLint 9. O `pnpm install` avisa, mas as regras rodam: um teste com `<img>` sem `alt` e uma promessa sem `await` gerou os erros esperados.
+
 ## Como conferir
 
-- `pnpm install` em um clone limpo termina sem erro, e `node -v` dentro da pasta mostra v26.14.0.
+- `pnpm install` em um clone limpo termina sem erro, e `pnpm exec node -v` mostra v26.14.0.
 - `pnpm dev` sobe os dois apps no mesmo terminal: http://localhost:3000 mostra a página do Next, e http://localhost:3001 responde "Hello World!".
 - `pnpm lint`, `pnpm format:check`, `pnpm typecheck` e `pnpm build` passam na raiz.
 - Prova de que o estrito está ligado: escreva `const x: string = undefined` em um arquivo de cada app. O `pnpm typecheck` precisa falhar. Desfaça.

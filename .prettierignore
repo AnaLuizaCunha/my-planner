@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+.next/
+dist/
+out/
+next-env.d.ts
+
+# Docs are prose: tables stay as the author wrote them.
+*.md
