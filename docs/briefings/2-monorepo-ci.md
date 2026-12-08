@@ -88,6 +88,11 @@ Não precisa de nvm nem de Corepack. O CI lê os mesmos dois campos, e os Docker
 | Prettier | 3.10.2 | Última estável. |
 | eslint-config-prettier | 10.1.9 | Desliga as regras do ESLint que brigariam com o Prettier. A 10.2.0 saiu no mesmo dia da implementação e ainda não tinha 24 horas. |
 | `@types/node` | 26.6.11 | Tipos da linha 26 do Node. |
+| `@eslint/js` | 10.0.1 | Regras recomendadas do JavaScript para o ESLint 10. |
+| `@types/react` e `@types/react-dom` | 19.3.3 e 19.3.0 | Tipos do React 19.3. |
+| `@nestjs/schematics` | 12.0.17 | Geradores do Nest CLI, na linha 12. |
+| `@types/express` | 5.0.6 | Tipos do Express 5, usado pelo `@nestjs/platform-express`. |
+| `reflect-metadata` e `rxjs` | 0.2.2 e 7.8.2 | Dependências que o NestJS exige. |
 
 Todas entram com versão exata, sem `^`: use `pnpm add -E`. Quem atualiza é você, de propósito, e não o `pnpm install` de um dia qualquer.
 
@@ -235,6 +240,10 @@ O que mudou em relação ao plano acima, e por quê:
 - **Sem `AGENTS.md` nos apps.** O `nest new` e o `next dev` criam esse arquivo com instruções para agentes. As instruções do projeto ficam no `CLAUDE.md` da raiz, então o da API foi apagado e o `next.config.ts` desliga a geração (`agentRules: false` e `experimental.agentUpgrade: false`).
 - **API sem testes gerados nem `@nestjs/mau`.** O `nest new` rodou com `--type esm --skip-tests`, porque os testes da API chegam com o banco, no próximo ticket. O pacote `@nestjs/mau` e o script `deploy` serviam para a hospedagem paga do Nest e saíram.
 - **`allowBuilds`.** O `create-next-app` já propôs bloquear os scripts de instalação do `sharp` e do `unrs-resolver`, e a proposta foi mantida, com o motivo de cada um no YAML.
+- **`strictPropertyInitialization` continua ligado na API.** O `nest new` desliga essa checagem, que obriga toda propriedade de classe a receber valor no construtor. Ela foi religada para a API ficar tão estrita quanto o front. Se uma classe precisar de propriedade preenchida depois, como um DTO, a solução vai no próprio código, com `!` ou um valor inicial.
+- **`next` e `eslint-config-next` no catálogo.** Os dois sempre andam juntos, então a versão fica em uma linha só do `pnpm-workspace.yaml`.
+- **O CI da `main` não é cancelado.** O `cancel-in-progress` vale só para PRs. Na `main`, cada merge guarda o seu resultado.
+- **Título e idioma da página.** O `layout.tsx` gerado dizia `Create Next App` e `lang="en"`. Agora diz `My Planner` e `lang="pt-BR"`, porque a interface é em português.
 - **Aviso de peer do ESLint 10.** O `eslint-plugin-react`, o `eslint-plugin-import` e o `eslint-plugin-jsx-a11y`, que vêm com o `eslint-config-next`, ainda declaram suporte só até o ESLint 9. O `pnpm install` avisa, mas as regras rodam: um teste com `<img>` sem `alt` e uma promessa sem `await` gerou os erros esperados.
 
 ## Como conferir

@@ -2,6 +2,9 @@ packages:
   - apps/*
 
 catalog:
+  # next and eslint-config-next always move together.
+  next: 16.5.1
+  eslint-config-next: 16.5.1
   '@types/node': 26.6.11
   typescript: 6.0.3
 

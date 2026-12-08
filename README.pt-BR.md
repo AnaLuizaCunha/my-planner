@@ -54,5 +54,5 @@ Todos rodam na raiz do repositório.
 
 - [Documento inicial](docs/projeto.md): objetivo, escopo, regras e fases
 - [Glossário](GLOSSARY.md): as palavras usadas nas specs, nas telas e no código
-- [Specs](docs/specs/): o comportamento de cada fase
+- [Spec da fase 1](docs/specs/0001-fundacao.md) e [todas as specs](docs/specs/): o comportamento de cada fase
 - [Decisões de arquitetura](docs/adr/)

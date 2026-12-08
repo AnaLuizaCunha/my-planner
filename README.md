@@ -56,5 +56,5 @@ The project documents are written in Portuguese.
 
 - [Project overview](docs/projeto.md): goals, scope, rules and phases
 - [Glossary](GLOSSARY.md): the words used in specs, screens and code
-- [Specs](docs/specs/): the behavior of each phase
+- [Phase 1 spec](docs/specs/0001-fundacao.md) and [all specs](docs/specs/): the behavior of each phase
 - [Architecture decisions](docs/adr/)

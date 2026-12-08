@@ -20,7 +20,7 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "eslint": "10.16.0",
-    "eslint-config-next": "16.5.1",
+    "eslint-config-next": "catalog:",
     "eslint-config-prettier": "10.1.9",
     "prettier": "3.10.2",
     "typescript": "catalog:",
