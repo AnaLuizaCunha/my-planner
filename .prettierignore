@@ -1,0 +1,5 @@
+# Prettier already skips what .gitignore lists.
+pnpm-lock.yaml
+
+# Docs are prose: tables stay as the author wrote them.
+*.md

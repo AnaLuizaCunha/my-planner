@@ -1,2 +1,20 @@
 # Levantamento pessoal, só local
 /stacks-para-novo-projeto.md
+
+# Dependências e saídas de build
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Variáveis de ambiente (só o exemplo é versionado)
+.env*
+!.env.example
+
+# Sistema
+.DS_Store
+*.pem
+.pnpm-debug.log*

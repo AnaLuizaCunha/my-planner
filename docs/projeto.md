@@ -107,6 +107,8 @@ Os códigos servem para as specs, os tickets e os testes apontarem para a regra.
 
 O Prisma está fixado porque, em 30/11/2026, o npm instala por padrão a 8.0.0-rc.36, que ainda é candidata.
 
+O TypeScript fica no 6.0 porque, em 08/12/2026, o typescript-eslint, o eslint-config-next e o Nest CLI ainda não aceitam o 7. As outras versões estão no [briefing do ticket 2](briefings/2-monorepo-ci.md).
+
 **O que a v1 treina da prioridade 1:** CI/CD, construir APIs REST, testes, Node.js, Docker, PostgreSQL, UX/UI no Figma, Storybook e design system, Vitest, ORM e autenticação com sessão e hash de senha. Da prioridade 2: NestJS, testes de ponta a ponta, Testing Library e acessibilidade.
 
 **O que ela não treina:** AWS, OAuth, JWT, LLM em produto, monitoramento de erros, web performance, React Native, Redis e Terraform.
@@ -156,7 +158,6 @@ O Prisma está fixado porque, em 30/11/2026, o npm instala por padrão a 8.0.0-r
 
 | Decisão | Quando resolver |
 |---|---|
-| Versões exatas de cada ferramenta e se funcionam juntas, como TypeScript 7 com NestJS | briefing da fase 1 |
 | Nome final e cor de destaque | fase 2 |
 | Hospedagem e teste do cookie entre front e API | antes da spec da fase 4 |
 | Devolver uma tarefa atrasada à mesma semana conta como adiamento? | spec da fase 6 |
