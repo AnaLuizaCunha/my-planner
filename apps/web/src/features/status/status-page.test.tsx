@@ -21,7 +21,7 @@ function renderStatusPage() {
 }
 
 describe('StatusPage', () => {
-  it('shows that it is checking the API while the request is pending', async () => {
+  it('shows that it is checking the API and the database while the request is pending', async () => {
     let requested = false;
     server.use(
       http.get('/api/health', async () => {
@@ -34,15 +34,27 @@ describe('StatusPage', () => {
 
     // The request must be on its way, or "checking" would be a lie.
     await vi.waitFor(() => expect(requested).toBe(true));
-    expect(screen.getByText('Verificando a API…')).toBe(screen.getByRole('status'));
+    expect(screen.getByText('Verificando a API e o banco…')).toBe(screen.getByRole('status'));
   });
 
-  it('shows that the API is ok when it answers with status ok', async () => {
-    server.use(http.get('/api/health', () => HttpResponse.json({ status: 'ok' })));
+  it('shows that the API and the database are ok', async () => {
+    server.use(http.get('/api/health', () => HttpResponse.json({ status: 'ok', database: 'ok' })));
 
     renderStatusPage();
 
-    expect(await screen.findByText('API ok')).toBe(screen.getByRole('status'));
+    expect(await screen.findByText('API e banco ok')).toBe(screen.getByRole('status'));
+  });
+
+  it('shows that the database is unavailable when the API answers 503 in the contract', async () => {
+    server.use(
+      http.get('/api/health', () =>
+        HttpResponse.json({ status: 'degraded', database: 'unavailable' }, { status: 503 }),
+      ),
+    );
+
+    renderStatusPage();
+
+    expect(await screen.findByText('API ok, banco indisponível')).toBe(screen.getByRole('status'));
   });
 
   describe('shows that the API is unreachable', () => {
@@ -56,6 +68,24 @@ describe('StatusPage', () => {
 
     it('when the answer is not in the expected format', async () => {
       server.use(http.get('/api/health', () => HttpResponse.json({ foo: 'bar' })));
+
+      renderStatusPage();
+
+      expect(await screen.findByText('API inalcançável')).toBe(screen.getByRole('status'));
+    });
+
+    it('when the answer has no database field', async () => {
+      server.use(http.get('/api/health', () => HttpResponse.json({ status: 'ok' })));
+
+      renderStatusPage();
+
+      expect(await screen.findByText('API inalcançável')).toBe(screen.getByRole('status'));
+    });
+
+    it('when a 503 is not in the expected format', async () => {
+      server.use(
+        http.get('/api/health', () => HttpResponse.text('Service Unavailable', { status: 503 })),
+      );
 
       renderStatusPage();
 

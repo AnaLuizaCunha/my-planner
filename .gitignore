@@ -11,6 +11,9 @@ coverage/
 *.tsbuildinfo
 next-env.d.ts
 
+# Cliente do Prisma, recriado pelo `prisma generate` a cada instalação
+apps/api/src/generated/
+
 # Variáveis de ambiente (só o exemplo é versionado)
 .env*
 !.env.example

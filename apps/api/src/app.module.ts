@@ -1,9 +1,18 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
+import { envSchema } from './config/env.js';
 import { HealthModule } from './health/health.module.js';
 
 @Module({
   imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      // pnpm runs the API from apps/api; the .env lives at the repo root. A
+      // missing file is skipped: in CI and containers the environment has it all.
+      envFilePath: '../../.env',
+      validationSchema: envSchema,
+    }),
     // Registered here only: importing LoggerModule in another module would log
     // every request twice.
     LoggerModule.forRoot({
