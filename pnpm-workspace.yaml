@@ -17,3 +17,13 @@ allowBuilds:
   sharp: false
   # Fallback download of a native binary that pnpm already installs per platform.
   unrs-resolver: false
+  # Downloads the Schema Engine binary that `prisma migrate` needs.
+  '@prisma/engines': true
+  # Only checks the Node.js version, which devEngines already pins.
+  prisma: false
+  # Testcontainers deps. Native bindings for Docker over SSH, which the tests
+  # don't use; ssh2 falls back to pure JS.
+  ssh2: false
+  cpu-features: false
+  # Only warns about the version scheme of packages that depend on it.
+  protobufjs: false

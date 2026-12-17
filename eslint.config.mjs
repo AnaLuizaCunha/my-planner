@@ -8,7 +8,14 @@ import tseslint from 'typescript-eslint';
 const webFiles = ['apps/web/**/*.{js,jsx,mjs,ts,tsx,mts}'];
 
 export default defineConfig([
-  globalIgnores(['**/node_modules/', '**/.next/', '**/dist/', '**/out/', '**/next-env.d.ts']),
+  globalIgnores([
+    '**/node_modules/',
+    '**/.next/',
+    '**/dist/',
+    '**/out/',
+    '**/next-env.d.ts',
+    'apps/api/src/generated/',
+  ]),
 
   js.configs.recommended,
   tseslint.configs.recommendedTypeChecked,

@@ -1,8 +1,9 @@
-export type StatusState = 'loading' | 'ok' | 'unreachable';
+export type StatusState = 'loading' | 'ok' | 'database-unavailable' | 'unreachable';
 
 const statusMessages: Record<StatusState, string> = {
-  loading: 'Verificando a API…',
-  ok: 'API ok',
+  loading: 'Verificando a API e o banco…',
+  ok: 'API e banco ok',
+  'database-unavailable': 'API ok, banco indisponível',
   unreachable: 'API inalcançável',
 };
 
