@@ -48,6 +48,7 @@ All of them run from the repository root.
 | `pnpm format` | Formats the code with Prettier |
 | `pnpm format:check` | Checks the formatting without changing files |
 | `pnpm typecheck` | Checks the types of every app |
+| `pnpm test` | Runs the tests of every app |
 | `pnpm build` | Builds every app |
 
 ## Documentation
