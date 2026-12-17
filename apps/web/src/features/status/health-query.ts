@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 // What /status can learn from a well-formed answer of the API.
-export type Health = 'ok' | 'database-unavailable';
+export type HealthResult = 'ok' | 'database-unavailable';
 
 const TIMEOUT_MS = 5000;
 
@@ -21,7 +21,7 @@ function isDatabaseUnavailable(body: unknown): boolean {
 // A 200 or a 503 in the contract is an answer from the API. Anything else
 // throws: network failure, timeout, or a body out of the contract, such as the
 // proxy's own error page when the API is down.
-async function fetchHealth({ signal }: { signal: AbortSignal }): Promise<Health> {
+async function fetchHealth({ signal }: { signal: AbortSignal }): Promise<HealthResult> {
   const response = await fetch('/api/health', {
     // fetch has no timeout of its own: abort after TIMEOUT_MS or when the
     // query is cancelled, whichever comes first.

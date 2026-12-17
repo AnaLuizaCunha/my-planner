@@ -1,4 +1,6 @@
-export type StatusState = 'loading' | 'ok' | 'database-unavailable' | 'unreachable';
+import type { HealthResult } from './health-query';
+
+export type StatusState = 'loading' | HealthResult | 'unreachable';
 
 const statusMessages: Record<StatusState, string> = {
   loading: 'Verificando a API e o banco…',

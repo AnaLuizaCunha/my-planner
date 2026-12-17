@@ -1,24 +1,14 @@
 import type { Server } from 'node:http';
 import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, inject, it, vi } from 'vitest';
+import { createApp } from './create-app.js';
 
 describe('GET /health with the database up', () => {
   let app: INestApplication<Server>;
 
   beforeAll(async () => {
-    // The API reads its configuration when AppModule is loaded, so set the
-    // variable first and import afterwards.
-    vi.stubEnv('DATABASE_URL', inject('databaseUrl'));
-    const { AppModule } = await import('../src/app.module.js');
-
-    const moduleRef = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    await app.init();
+    app = await createApp(inject('databaseUrl'));
   });
 
   afterAll(async () => {

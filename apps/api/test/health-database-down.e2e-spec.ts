@@ -1,13 +1,54 @@
-import { createServer, type Server as TcpServer, type Socket } from 'node:net';
 import type { Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
+import { createServer, type AddressInfo, type Server as TcpServer, type Socket } from 'node:net';
 import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { createApp } from './create-app.js';
 
 // /status gives up on the API after 5 s, so the 503 must arrive before that.
 const FRONT_TIMEOUT_MS = 5000;
+
+async function listen(server: TcpServer): Promise<number> {
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  return (server.address() as AddressInfo).port;
+}
+
+// The 503 in the contract, within the front's limit, and the API keeps serving.
+async function expectDatabaseUnavailable(app: INestApplication<Server>) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const startedAt = performance.now();
+
+    await request(app.getHttpServer())
+      .get('/health')
+      .expect(503)
+      .expect('Content-Type', /json/)
+      .expect({ status: 'degraded', database: 'unavailable' });
+
+    expect(performance.now() - startedAt).toBeLessThan(FRONT_TIMEOUT_MS);
+  }
+}
+
+describe('GET /health with the database refusing connections', () => {
+  let app: INestApplication<Server>;
+
+  beforeAll(async () => {
+    // A port that was free a moment ago: nothing listens there anymore.
+    const probe = createServer();
+    const port = await listen(probe);
+    await new Promise((resolve) => probe.close(resolve));
+
+    app = await createApp(`postgresql://user:password@127.0.0.1:${port}/db`);
+  });
+
+  afterAll(async () => {
+    await app?.close();
+    vi.unstubAllEnvs();
+  });
+
+  it('answers 503 with the database unavailable and keeps answering', async () => {
+    await expectDatabaseUnavailable(app);
+  });
+});
 
 describe('GET /health with a database that never answers', () => {
   let app: INestApplication<Server>;
@@ -21,18 +62,9 @@ describe('GET /health with a database that never answers', () => {
       sockets.add(socket);
       socket.on('close', () => sockets.delete(socket));
     });
-    await new Promise<void>((resolve) => silentDatabase.listen(0, '127.0.0.1', resolve));
-    const { port } = silentDatabase.address() as AddressInfo;
+    const port = await listen(silentDatabase);
 
-    vi.stubEnv('DATABASE_URL', `postgresql://user:password@127.0.0.1:${port}/db`);
-    const { AppModule } = await import('../src/app.module.js');
-
-    const moduleRef = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    await app.init();
+    app = await createApp(`postgresql://user:password@127.0.0.1:${port}/db`);
   });
 
   afterAll(async () => {
@@ -43,15 +75,7 @@ describe('GET /health with a database that never answers', () => {
     vi.unstubAllEnvs();
   });
 
-  it('answers 503 with the database unavailable before /status gives up', async () => {
-    const startedAt = performance.now();
-
-    await request(app.getHttpServer())
-      .get('/health')
-      .expect(503)
-      .expect('Content-Type', /json/)
-      .expect({ status: 'degraded', database: 'unavailable' });
-
-    expect(performance.now() - startedAt).toBeLessThan(FRONT_TIMEOUT_MS);
+  it('answers 503 with the database unavailable before /status gives up, and keeps answering', async () => {
+    await expectDatabaseUnavailable(app);
   });
 });

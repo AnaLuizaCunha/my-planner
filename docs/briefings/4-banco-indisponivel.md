@@ -430,6 +430,8 @@ O que mudou em relação ao plano acima, e por quê:
 - **`prisma7.config.ts` no `include` do `tsconfig.json` da API**, como o `vitest.config.ts`, para o ESLint com tipos enxergar o arquivo. O build usa o `tsconfig.build.json`, que continua só com `src`.
 - **O primeiro `db:status` falha.** Num banco que nunca passou por `migrate`, o `prisma migrate status` sai com erro e sugere um "baseline". Depois do primeiro `db:migrate` ("Already in sync"), ele diz "No migration found" e passa.
 - **Porta do banco na máquina da autora.** Outro projeto já usa a 5432, então o `.env` local usa `POSTGRES_PORT=5433` e a mesma porta no `DATABASE_URL`. O `.env.example` continua com 5432, e o README explica a troca.
+- **A conexão recusada também tem teste.** O plano deixava esse caso para a conferência manual. Na revisão, ele entrou no mesmo arquivo do banco mudo, apontando a API para uma porta livre. Cada caso faz duas requisições, para provar que a API continua atendendo depois do `503`. Um auxiliar, `test/create-app.ts`, monta a API para os três casos. O `vi.resetModules()` carrega o `AppModule` de novo a cada chamada, então dois cenários cabem no mesmo arquivo.
+- **`NODE_ENV` no `.env.example`**, comentado. Quem define a variável são as ferramentas: o Vitest usa `test`, e o padrão é `development`.
 - **Linha de log do `503`.** Além do aviso do `HealthController` com o motivo, o `pino-http` grava na linha da requisição um `err` genérico ("failed with status code 503"). É o comportamento padrão dele para respostas 5xx e ficou como está.
 
 ## Como conferir

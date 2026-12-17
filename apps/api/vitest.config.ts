@@ -8,7 +8,7 @@ export default defineConfig({
     include: ['test/**/*.e2e-spec.ts'],
     // Starts PostgreSQL in a container once for every test file.
     globalSetup: ['test/global-setup.ts'],
-    // Generous for the slow-database test, which must still answer within 5 s.
+    // Generous for the slow-database test: two requests of about 2 s each.
     testTimeout: 10_000,
   },
 });
