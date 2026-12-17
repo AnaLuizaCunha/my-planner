@@ -29,4 +29,6 @@ jobs:
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm typecheck
+      # Before the build, so a failing test stops CI before the slowest step.
+      - run: pnpm test
       - run: pnpm build

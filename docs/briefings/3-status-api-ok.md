@@ -266,9 +266,9 @@ O tempo esgotado não ganha teste automático. Testá-lo exigiria esperar 5 segu
 | `@nestjs/testing` | api | 12.6.3 | Mesma versão do Nest. |
 | `supertest` e `@types/supertest` | api | 7.3.2 e 7.2.1 | |
 | `vitest` | os dois, no catálogo | 5.1.2 | |
-| `vite` | os dois, no catálogo | 8.4.1 | O Vitest 5 pede o Vite como dependência própria do app. A 8.4.2 saiu hoje. |
-| `@tanstack/react-query` | web | 5.108.6 | A 5.108.7 saiu hoje. |
-| `msw` | web | 3.0.9 | A 3.0.10 saiu hoje. |
+| `vite` | os dois, no catálogo | 8.4.4 | O Vitest 5 pede o Vite como dependência própria do app. Atualizada na implementação. |
+| `@tanstack/react-query` | web | 5.108.7 | Atualizada na implementação. A 5.108.8 saiu no dia. |
+| `msw` | web | 3.0.11 | Atualizada na implementação. |
 | `@vitejs/plugin-react` | web | 6.3.1 | Pede Vite 8. |
 | `jsdom` | web | 31.0.1 | |
 | `@testing-library/react` e `@testing-library/dom` | web | 16.3.3 e 10.4.2 | |

@@ -48,6 +48,7 @@ Todos rodam na raiz do repositório.
 | `pnpm format` | Formata o código com o Prettier |
 | `pnpm format:check` | Confere a formatação sem mudar arquivos |
 | `pnpm typecheck` | Confere os tipos de todos os apps |
+| `pnpm test` | Roda os testes de todos os apps |
 | `pnpm build` | Gera o build de todos os apps |
 
 ## Documentação
